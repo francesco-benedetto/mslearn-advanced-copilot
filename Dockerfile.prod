@@ -1,0 +1,42 @@
+# Production image for the FastAPI weather API.
+# Build:  docker build -f Dockerfile.prod -t mslearn-advanced-copilot .
+# Run:    docker run -p 8000:8000 mslearn-advanced-copilot
+
+# ---- builder stage: create the virtualenv and install dependencies ----
+FROM python:3.10-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    VENV_PATH=/opt/venv
+
+RUN python -m venv ${VENV_PATH}
+ENV PATH="${VENV_PATH}/bin:${PATH}"
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# ---- final stage: copy the venv only, no build tools ----
+FROM python:3.10-slim AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    VENV_PATH=/opt/venv
+ENV PATH="${VENV_PATH}/bin:${PATH}"
+
+WORKDIR /app
+
+COPY --from=builder ${VENV_PATH} ${VENV_PATH}
+COPY main.py weather.json ./
+COPY .well-known ./.well-known
+COPY static ./static
+
+RUN useradd --create-home appuser
+USER appuser
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')" || exit 1
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

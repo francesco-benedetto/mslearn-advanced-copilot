@@ -11,7 +11,46 @@ Gain more practical experience by using this repository that contains a Python W
 1. Enable your [GitHub Copilot service](https://github.com/github-copilot/signup)
 1. Open [this repository with Codespaces](https://codespaces.new/MicrosoftDocs/mslearn-copilot-codespaces-python)
 
-## 💪🏽 Exercise
+## � Getting started
+
+You can run this project either inside a Codespace/dev container (recommended, dependencies are installed automatically) or on your own machine.
+
+### Run locally
+
+1. Clone the repository and move into it:
+   ```bash
+   git clone https://github.com/MicrosoftDocs/mslearn-advanced-copilot.git
+   cd mslearn-advanced-copilot
+   ```
+1. Create and activate a virtual environment:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate   # on Windows: .venv\Scripts\activate
+   ```
+1. Install the dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+1. Start the API with auto-reload:
+   ```bash
+   uvicorn main:app --reload
+   ```
+1. Open [http://localhost:8000/docs](http://localhost:8000/docs) to try out the interactive API documentation.
+
+### Run the tests
+
+```bash
+python -m pytest -v
+```
+
+### Run with Docker (production image)
+
+```bash
+docker build -f Dockerfile.prod -t mslearn-advanced-copilot .
+docker run -p 8000:8000 mslearn-advanced-copilot
+```
+
+## �💪🏽 Exercise
 The current API is not exposing country/{country} which needs to be implemented to list cities. The route should allow only GET HTTP requests with a JSON response providing information from the historical high and low for that country, city, and given month.
 
 As with any implementation, this addition should include at least one test function to work with the pytest runner and test framework. 
